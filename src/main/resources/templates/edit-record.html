@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>ExpenseTracker – įrašo redagavimas</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main class="narrow">
+    <h1>Įrašo redagavimas</h1>
+    <p class="msg error" th:if="${error}" th:text="${error}"></p>
+
+    <form th:action="@{/records/{id}(id=${record.id})}" method="post" class="card">
+        <label for="type">Tipas</label>
+        <select id="type" name="type">
+            <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}"
+                    th:selected="${t == record.type}">Tipas</option>
+        </select>
+
+        <label for="amount">Suma, €</label>
+        <input type="text" id="amount" name="amount" inputmode="decimal"
+               th:value="${@money.plain(record.amountCents)}">
+
+        <label for="date">Data</label>
+        <input type="date" id="date" name="date" th:value="${record.recordDate}">
+
+        <label for="category">Kategorija</label>
+        <select id="category" name="category">
+            <option value="">— pasirinkite —</option>
+            <option th:each="c : ${categories}" th:value="${c}" th:text="${c.label}"
+                    th:selected="${c == record.category}">Kategorija</option>
+        </select>
+
+        <label for="description">Aprašymas (nebūtina)</label>
+        <input type="text" id="description" name="description" th:value="${record.description}">
+
+        <button type="submit">Išsaugoti pakeitimus</button>
+    </form>
+
+    <p><a th:href="@{/dashboard(month=${#temporals.format(record.recordDate, 'yyyy-MM')})}">← Atgal</a></p>
+</main>
+</body>
+</html>

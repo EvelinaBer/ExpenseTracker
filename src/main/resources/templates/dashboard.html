@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>ExpenseTracker – suvestinė</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main>
+    <header class="top">
+        <div>
+            <h1>ExpenseTracker</h1>
+            <p>Klientas: <strong th:text="${client.name}">Vardas</strong>
+                · <a th:href="@{/}">Keisti klientą</a></p>
+        </div>
+        <form th:action="@{/dashboard}" method="get" class="inline">
+            <label for="month">Mėnuo</label>
+            <input type="month" id="month" name="month" th:value="${month}">
+            <button type="submit">Rodyti</button>
+        </form>
+    </header>
+
+    <p class="msg success" th:if="${success}" th:text="${success}"></p>
+    <p class="msg error" th:if="${error}" th:text="${error}"></p>
+
+    <p class="msg warning" th:each="s : ${report.exceededCategories()}"
+       th:text="|Dėmesio! Viršytas kategorijos „${s.category().label}“ limitas ${@money.format(s.exceededByCents())}.|">
+    </p>
+
+    <section class="summary">
+        <div class="card">
+            <span>Pajamos</span>
+            <strong th:text="${@money.format(report.summary().totalIncomeCents())}">0,00 €</strong>
+        </div>
+        <div class="card">
+            <span>Išlaidos</span>
+            <strong th:text="${@money.format(report.summary().totalExpenseCents())}">0,00 €</strong>
+        </div>
+        <div class="card">
+            <span>Mėnesio balansas</span>
+            <strong th:text="${@money.format(report.summary().balanceCents())}">0,00 €</strong>
+        </div>
+    </section>
+
+    <section>
+        <h2>Kategorijų biudžetai</h2>
+        <p th:if="${report.categoryStatuses().isEmpty()}">Šį mėnesį nėra išlaidų ir nenustatyta limitų.</p>
+        <table th:unless="${report.categoryStatuses().isEmpty()}">
+            <thead>
+            <tr>
+                <th>Kategorija</th><th>Išleista</th><th>Limitas</th><th>Likutis</th>
+                <th>Panaudota</th><th>Būsena</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${report.categoryStatuses()}"
+                th:classappend="${s.status().name() == 'EXCEEDED'} ? 'row-exceeded'">
+                <td th:text="${s.category().label}">Maistas</td>
+                <td th:text="${@money.format(s.spentCents())}">0,00 €</td>
+                <td th:text="${s.limitCents() != null} ? ${@money.format(s.limitCents())} : '—'">—</td>
+                <td th:text="${s.limitCents() != null} ? ${@money.format(s.remainingCents())} : '—'">—</td>
+                <td th:text="${s.usedPercent() != null} ? ${#numbers.formatDecimal(s.usedPercent(), 1, 1, 'COMMA')} + ' %' : '—'">—</td>
+                <td>
+                    <span th:text="${s.status().label}">Būsena</span>
+                    <span th:if="${s.exceededByCents() > 0}"
+                          th:text="| (+${@money.format(s.exceededByCents())})|"></span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="forms">
+        <form th:action="@{/records}" method="post" class="card">
+            <h2>Naujas įrašas</h2>
+            <input type="hidden" name="month" th:value="${month}">
+
+            <label for="type">Tipas</label>
+            <select id="type" name="type">
+                <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}"
+                        th:selected="${t.name() == 'EXPENSE'}">Tipas</option>
+            </select>
+
+            <label for="amount">Suma, €</label>
+            <input type="text" id="amount" name="amount" inputmode="decimal" placeholder="pvz., 12.50">
+
+            <label for="date">Data</label>
+            <input type="date" id="date" name="date" th:value="${today}">
+
+            <label for="category">Kategorija</label>
+            <select id="category" name="category">
+                <option value="">— pasirinkite —</option>
+                <option th:each="c : ${categories}" th:value="${c}" th:text="${c.label}">Kategorija</option>
+            </select>
+
+            <label for="description">Aprašymas (nebūtina)</label>
+            <input type="text" id="description" name="description">
+
+            <button type="submit">Išsaugoti</button>
+        </form>
+
+        <form th:action="@{/limits}" method="post" class="card">
+            <h2>Mėnesio limitas</h2>
+            <p class="hint">Limitas nustatomas pasirinktam mėnesiui: <strong th:text="${month}"></strong></p>
+            <input type="hidden" name="month" th:value="${month}">
+
+            <label for="limitCategory">Kategorija</label>
+            <select id="limitCategory" name="category">
+                <option value="">— pasirinkite —</option>
+                <option th:each="c : ${categories}" th:value="${c}" th:text="${c.label}">Kategorija</option>
+            </select>
+
+            <label for="limit">Limitas, €</label>
+            <input type="text" id="limit" name="limit" inputmode="decimal" placeholder="pvz., 200">
+
+            <button type="submit">Nustatyti</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Mėnesio įrašai</h2>
+        <p th:if="${report.records().isEmpty()}">Šį mėnesį įrašų nėra.</p>
+        <table th:unless="${report.records().isEmpty()}">
+            <thead>
+            <tr><th>Data</th><th>Tipas</th><th>Kategorija</th><th>Aprašymas</th><th>Suma</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${report.records()}">
+                <td th:text="${r.recordDate}">2026-11-01</td>
+                <td th:text="${r.type.label}">Išlaidos</td>
+                <td th:text="${r.category.label}">Maistas</td>
+                <td th:text="${r.description}"></td>
+                <td th:text="${@money.format(r.amountCents)}">0,00 €</td>
+                <td class="actions">
+                    <a th:href="@{/records/{id}/edit(id=${r.id})}">Redaguoti</a>
+                    <form th:action="@{/records/{id}/delete(id=${r.id})}" method="post" class="inline">
+                        <input type="hidden" name="month" th:value="${month}">
+                        <button type="submit" class="link">Ištrinti</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

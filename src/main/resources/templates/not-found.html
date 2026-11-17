@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>ExpenseTracker – nerasta</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main class="narrow">
+    <h1>Nerasta</h1>
+    <p class="msg error" th:text="${message}">Įrašas nerastas.</p>
+    <p><a th:href="@{/dashboard}">← Grįžti į suvestinę</a></p>
+</main>
+</body>
+</html>
