@@ -10,8 +10,12 @@
     <header class="top">
         <div>
             <h1>ExpenseTracker</h1>
-            <p>Klientas: <strong th:text="${client.name}">Vardas</strong>
-                · <a th:href="@{/}">Keisti klientą</a></p>
+            <p>Organizacija: <strong th:text="${user.clientName}">Organizacija</strong>
+                · Naudotojas: <strong th:text="${user.username}">vardas</strong>
+                (<span th:text="${user.role.label}">rolė</span>)</p>
+            <form th:action="@{/logout}" method="post" class="inline">
+                <button type="submit" class="link">Atsijungti</button>
+            </form>
         </div>
         <form th:action="@{/dashboard}" method="get" class="inline">
             <label for="month">Mėnuo</label>
@@ -25,6 +29,9 @@
 
     <p class="msg warning" th:each="s : ${report.exceededCategories()}"
        th:text="|Dėmesio! Viršytas kategorijos „${s.category().label}“ limitas ${@money.format(s.exceededByCents())}.|">
+    </p>
+    <p class="msg notice" th:each="s : ${report.warningCategories()}"
+       th:text="|Artėjate prie kategorijos „${s.category().label}“ limito: panaudota ${#numbers.formatDecimal(s.usedPercent(), 1, 1, 'COMMA')} %, liko ${@money.format(s.remainingCents())}.|">
     </p>
 
     <section class="summary">
@@ -54,7 +61,7 @@
             </thead>
             <tbody>
             <tr th:each="s : ${report.categoryStatuses()}"
-                th:classappend="${s.status().name() == 'EXCEEDED'} ? 'row-exceeded'">
+                th:classappend="${s.status().name() == 'EXCEEDED'} ? 'row-exceeded' : (${s.status().name() == 'WARNING'} ? 'row-warning' : '')">
                 <td th:text="${s.category().label}">Maistas</td>
                 <td th:text="${@money.format(s.spentCents())}">0,00 €</td>
                 <td th:text="${s.limitCents() != null} ? ${@money.format(s.limitCents())} : '—'">—</td>
@@ -99,7 +106,7 @@
             <button type="submit">Išsaugoti</button>
         </form>
 
-        <form th:action="@{/limits}" method="post" class="card">
+        <form th:action="@{/limits}" method="post" class="card" th:if="${user.owner}">
             <h2>Mėnesio limitas</h2>
             <p class="hint">Limitas nustatomas pasirinktam mėnesiui: <strong th:text="${month}"></strong></p>
             <input type="hidden" name="month" th:value="${month}">
@@ -115,6 +122,29 @@
 
             <button type="submit">Nustatyti</button>
         </form>
+
+        <form th:action="@{/settings}" method="post" class="card" th:if="${user.owner}">
+            <h2>Organizacijos nustatymai</h2>
+            <input type="hidden" name="month" th:value="${month}">
+
+            <label for="threshold">Įspėti, kai panaudota, %</label>
+            <input type="number" id="threshold" name="warningThresholdPercent" min="1" max="100"
+                   th:value="${settings.warningThresholdPercent()}">
+
+            <label class="checkbox">
+                <input type="checkbox" name="strictMode" value="true" th:checked="${settings.strictMode()}">
+                Griežtas režimas: neleisti viršyti limito
+            </label>
+
+            <button type="submit">Išsaugoti nustatymus</button>
+        </form>
+
+        <div class="card" th:unless="${user.owner}">
+            <h2>Organizacijos nustatymai</h2>
+            <p>Įspėjimo riba: <strong th:text="|${settings.warningThresholdPercent()} %|">80 %</strong></p>
+            <p>Griežtas režimas: <strong th:text="${settings.strictMode()} ? 'įjungtas' : 'išjungtas'">išjungtas</strong></p>
+            <p class="hint">Limitus ir nustatymus keičia tik savininkas.</p>
+        </div>
     </section>
 
     <section>
@@ -133,7 +163,8 @@
                 <td th:text="${@money.format(r.amountCents)}">0,00 €</td>
                 <td class="actions">
                     <a th:href="@{/records/{id}/edit(id=${r.id})}">Redaguoti</a>
-                    <form th:action="@{/records/{id}/delete(id=${r.id})}" method="post" class="inline">
+                    <form th:action="@{/records/{id}/delete(id=${r.id})}" method="post" class="inline"
+                          th:if="${user.owner}">
                         <input type="hidden" name="month" th:value="${month}">
                         <button type="submit" class="link">Ištrinti</button>
                     </form>

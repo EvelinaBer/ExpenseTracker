@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class BudgetCalculatorTest {
 
     private static final LocalDate DATE = LocalDate.of(2026, 11, 10);
+    private static final int THRESHOLD_90 = 90;
 
     private final BudgetCalculator calculator = new BudgetCalculator();
 
@@ -31,7 +32,7 @@ class BudgetCalculatorTest {
     void normalCase_foodLimit200_expenses50and120_used85Percent() {
         List<FinancialRecord> records = List.of(expense(5000, Category.FOOD), expense(12000, Category.FOOD));
 
-        CategoryBudgetStatus food = calculator.evaluateCategories(records, Map.of(Category.FOOD, 20000L)).get(0);
+        CategoryBudgetStatus food = calculator.evaluateCategories(records, Map.of(Category.FOOD, 20000L), THRESHOLD_90).get(0);
 
         assertEquals(17000, food.spentCents());
         assertEquals(3000, food.remainingCents());
@@ -41,7 +42,7 @@ class BudgetCalculatorTest {
 
     @Test
     void boundaryCase_expensesEqualLimit_limitReachedButNotExceeded() {
-        CategoryBudgetStatus food = calculator.evaluateCategory(Category.FOOD, 20000, 20000L);
+        CategoryBudgetStatus food = calculator.evaluateCategory(Category.FOOD, 20000, 20000L, THRESHOLD_90);
 
         assertEquals(100.0, food.usedPercent());
         assertEquals(0, food.remainingCents());
@@ -51,7 +52,7 @@ class BudgetCalculatorTest {
 
     @Test
     void limitExceeded_expenses220_limit200_exceededBy20() {
-        CategoryBudgetStatus food = calculator.evaluateCategory(Category.FOOD, 22000, 20000L);
+        CategoryBudgetStatus food = calculator.evaluateCategory(Category.FOOD, 22000, 20000L, THRESHOLD_90);
 
         assertEquals(110.0, food.usedPercent());
         assertEquals(2000, food.exceededByCents());
@@ -61,7 +62,7 @@ class BudgetCalculatorTest {
 
     @Test
     void noLimit_percentIsNotCalculated() {
-        CategoryBudgetStatus food = calculator.evaluateCategory(Category.FOOD, 5000, null);
+        CategoryBudgetStatus food = calculator.evaluateCategory(Category.FOOD, 5000, null, THRESHOLD_90);
 
         assertNull(food.usedPercent());
         assertEquals(LimitStatus.NO_LIMIT, food.status());
@@ -70,7 +71,7 @@ class BudgetCalculatorTest {
     @Test
     void zeroLimit_isRejected() {
         assertThrows(InvalidDataException.class,
-                () -> calculator.evaluateCategory(Category.FOOD, 5000, 0L));
+                () -> calculator.evaluateCategory(Category.FOOD, 5000, 0L, THRESHOLD_90));
     }
 
     @Test
@@ -101,5 +102,30 @@ class BudgetCalculatorTest {
         Map<Category, Long> totals = calculator.sumExpensesByCategory(records);
 
         assertEquals(Map.of(Category.FOOD, 5000L), totals);
+    }
+
+    @Test
+    void clientThreshold80_spent85Percent_warning() {
+        CategoryBudgetStatus food = calculator.evaluateCategory(Category.FOOD, 17000, 20000L, 80);
+
+        assertEquals(LimitStatus.WARNING, food.status());
+        assertEquals(3000, food.remainingCents());
+    }
+
+    @Test
+    void sameSpending_differentClientThreshold_differentStatus() {
+        CategoryBudgetStatus clientA = calculator.evaluateCategory(Category.FOOD, 17000, 20000L, 80);
+        CategoryBudgetStatus clientB = calculator.evaluateCategory(Category.FOOD, 17000, 20000L, 90);
+
+        assertEquals(LimitStatus.WARNING, clientA.status());
+        assertEquals(LimitStatus.WITHIN_LIMIT, clientB.status());
+    }
+
+    @Test
+    void spentExactlyAtThreshold_warning() {
+        CategoryBudgetStatus food = calculator.evaluateCategory(Category.FOOD, 16000, 20000L, 80);
+
+        assertEquals(80.0, food.usedPercent());
+        assertEquals(LimitStatus.WARNING, food.status());
     }
 }

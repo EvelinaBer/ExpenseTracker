@@ -3,6 +3,7 @@ package com.expensetracker.budget;
 public enum LimitStatus {
     NO_LIMIT("Limitas nenustatytas"),
     WITHIN_LIMIT("Neviršytas"),
+    WARNING("Artėja prie limito"),
     REACHED("Pasiektas, bet neviršytas"),
     EXCEEDED("Viršytas");
 

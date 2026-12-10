@@ -46,4 +46,11 @@ class RecordValidatorTest {
         assertThrows(InvalidDataException.class,
                 () -> validator.validateRecord(RecordType.EXPENSE, 5000, DATE, null));
     }
+
+    @Test
+    void warningThresholdOutsideRange_isRejected() {
+        assertThrows(InvalidDataException.class, () -> validator.validateSettings(0));
+        assertThrows(InvalidDataException.class, () -> validator.validateSettings(101));
+        assertDoesNotThrow(() -> validator.validateSettings(80));
+    }
 }

@@ -97,3 +97,12 @@ th, td {
 .msg.warning { background: #fff4e5; color: #8a4b00; font-weight: 600; }
 
 .hint { color: #666; margin: 0; }
+
+.msg.notice { background: #eef4ff; color: #1d4ed8; }
+.row-warning { background: #fff8e6; }
+
+label.checkbox {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}

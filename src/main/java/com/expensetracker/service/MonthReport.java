@@ -19,4 +19,10 @@ public record MonthReport(
                 .filter(status -> status.status() == LimitStatus.EXCEEDED)
                 .toList();
     }
+
+    public List<CategoryBudgetStatus> warningCategories() {
+        return categoryStatuses.stream()
+                .filter(status -> status.status() == LimitStatus.WARNING)
+                .toList();
+    }
 }

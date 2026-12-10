@@ -38,7 +38,8 @@ public class BudgetCalculator {
         return totals;
     }
 
-    public CategoryBudgetStatus evaluateCategory(Category category, long spentCents, Long limitCents) {
+    public CategoryBudgetStatus evaluateCategory(Category category, long spentCents, Long limitCents,
+                                                 int warningThresholdPercent) {
         if (limitCents == null) {
             return new CategoryBudgetStatus(category, spentCents, null, 0, 0, null, LimitStatus.NO_LIMIT);
         }
@@ -53,6 +54,8 @@ public class BudgetCalculator {
             status = LimitStatus.EXCEEDED;
         } else if (spentCents == limitCents) {
             status = LimitStatus.REACHED;
+        } else if (usedPercent >= warningThresholdPercent) {
+            status = LimitStatus.WARNING;
         } else {
             status = LimitStatus.WITHIN_LIMIT;
         }
@@ -63,14 +66,15 @@ public class BudgetCalculator {
         return new CategoryBudgetStatus(category, spentCents, limitCents, remaining, exceededBy, usedPercent, status);
     }
 
-    public List<CategoryBudgetStatus> evaluateCategories(List<FinancialRecord> monthRecords, Map<Category, Long> limits) {
+    public List<CategoryBudgetStatus> evaluateCategories(List<FinancialRecord> monthRecords, Map<Category, Long> limits,
+                                                         int warningThresholdPercent) {
         Map<Category, Long> expenses = sumExpensesByCategory(monthRecords);
         List<CategoryBudgetStatus> result = new ArrayList<>();
 
         for (Category category : Category.values()) {
             if (expenses.containsKey(category) || limits.containsKey(category)) {
                 long spent = expenses.getOrDefault(category, 0L);
-                result.add(evaluateCategory(category, spent, limits.get(category)));
+                result.add(evaluateCategory(category, spent, limits.get(category), warningThresholdPercent));
             }
         }
 

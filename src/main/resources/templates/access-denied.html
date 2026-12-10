@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>ExpenseTracker – nėra teisių</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main class="narrow">
+    <h1>Nėra teisių</h1>
+    <p class="msg error">Šį veiksmą gali atlikti tik organizacijos savininkas.</p>
+    <p><a th:href="@{/dashboard}">← Grįžti į suvestinę</a></p>
+</main>
+</body>
+</html>

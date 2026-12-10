@@ -30,4 +30,10 @@ public class RecordValidator {
             throw new InvalidDataException("Limitas turi būti didesnis už 0.");
         }
     }
+
+    public void validateSettings(int warningThresholdPercent) {
+        if (warningThresholdPercent < 1 || warningThresholdPercent > 100) {
+            throw new InvalidDataException("Įspėjimo riba turi būti nuo 1 iki 100 %.");
+        }
+    }
 }

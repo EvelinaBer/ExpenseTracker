@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>ExpenseTracker – prisijungimas</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main class="narrow">
+    <h1>ExpenseTracker</h1>
+    <p>Prisijunkite prie savo organizacijos paskyros.</p>
+
+    <p class="msg error" th:if="${param.error}">Neteisingas naudotojo vardas arba slaptažodis.</p>
+    <p class="msg success" th:if="${param.logout}">Atsijungėte.</p>
+
+    <form th:action="@{/login}" method="post" class="card">
+        <label for="username">Naudotojo vardas</label>
+        <input type="text" id="username" name="username" autofocus>
+
+        <label for="password">Slaptažodis</label>
+        <input type="password" id="password" name="password">
+
+        <button type="submit">Prisijungti</button>
+    </form>
+</main>
+</body>
+</html>
