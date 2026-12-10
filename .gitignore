@@ -1,6 +1,7 @@
 target/
 .idea/
 *.iml
+.env
 
 # Compiled class file
 *.class
